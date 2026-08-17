@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trucks — Owner Dashboard</title>
+<style>
+  :root{
+    --page:#F2EFE9; --card:#FFFFFF; --ink:#211E19; --dim:#6B6558; --faint:#9C9584;
+    --border:#E4DFD3; --border-strong:#D6CFBC;
+    --need:#B3401F; --need-soft:#FAE4DC;
+    --ok:#3C7A4A; --ok-soft:#E5F1E6;
+    --off:#8A8375; --off-soft:#EDEAE1;
+    --mm:#2B4A2A; --mb:#7A4A1F;
+    --shadow:0 1px 2px rgba(30,25,15,.06), 0 6px 20px rgba(30,25,15,.06);
+    --display:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{background:var(--page);color:var(--ink);font-family:var(--body);margin:0;padding:0 18px 60px;}
+  .wrap{max-width:52rem;margin:0 auto;}
+  header{padding:28px 0 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;}
+  h1{font-family:var(--display);font-size:1.7rem;font-weight:700;margin:0;letter-spacing:-.01em;}
+  .sub{color:var(--dim);font-size:.85rem;margin-top:3px;}
+  .btn{border:1px solid var(--border-strong);background:var(--card);color:var(--ink);
+    padding:9px 14px;border-radius:9px;font-size:.85rem;font-weight:700;cursor:pointer;}
+  .btn:hover{background:var(--off-soft);}
+
+  .trucks{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:680px){ .trucks{grid-template-columns:1fr;} }
+
+  .truck{background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:20px;box-shadow:var(--shadow);}
+  .truck-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .dot.mm{background:var(--mm);} .dot.mb{background:var(--mb);}
+  .truck h2{font-family:var(--display);font-size:1.2rem;margin:0;flex:1;}
+  .status{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px;}
+  .status.ok{background:var(--ok-soft);color:var(--ok);}
+  .status.off{background:var(--off-soft);color:var(--off);}
+  .status.need{background:var(--need-soft);color:var(--need);}
+
+  .stat-row{display:flex;gap:10px;margin-bottom:14px;}
+  .stat{flex:1;background:var(--page);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;}
+  .stat .n{font-family:var(--display);font-size:1.5rem;font-weight:700;line-height:1;}
+  .stat.need .n{color:var(--need);}
+  .stat .l{font-size:.65rem;color:var(--faint);margin-top:5px;text-transform:uppercase;letter-spacing:.4px;font-weight:800;}
+
+  .sales{font-size:.85rem;color:var(--dim);border-top:1px solid var(--border);padding-top:12px;}
+  .sales b{color:var(--ink);}
+
+  .not-connected{color:var(--faint);font-size:.85rem;text-align:center;padding:26px 10px;}
+  .not-connected button{margin-top:10px;}
+
+  .backdrop{position:fixed;inset:0;background:rgba(30,25,15,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;}
+  .backdrop.show{display:flex;}
+  .sheet{background:var(--card);border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:var(--shadow);}
+  .sheet h3{font-family:var(--display);margin:0 0 14px;font-size:1.15rem;}
+  .field-label{font-size:.72rem;font-weight:800;color:var(--dim);margin:14px 0 5px;text-transform:uppercase;letter-spacing:.4px;}
+  .field-label:first-of-type{margin-top:0;}
+  .field{width:100%;padding:11px;border-radius:9px;border:1px solid var(--border-strong);background:var(--page);color:var(--ink);font-size:.9rem;outline:none;}
+  .sheet-actions{display:flex;gap:8px;margin-top:18px;}
+  .sheet-actions .btn{flex:1;}
+  .btn-primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  footer{color:var(--faint);font-size:.78rem;text-align:center;padding-top:28px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Trucks</h1>
+      <div class="sub" id="asOf"></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="refreshBtn">⟳ Refresh</button>
+      <button class="btn" id="settingsBtn">⚙ Connect trucks</button>
+    </div>
+  </header>
+
+  <div class="trucks">
+    <div class="truck" id="truck-mm">
+      <div class="truck-head"><span class="dot mm"></span><h2>Mamma Mia</h2><span class="status" id="status-mm"></span></div>
+      <div id="body-mm"></div>
+    </div>
+    <div class="truck" id="truck-mb">
+      <div class="truck-head"><span class="dot mb"></span><h2>Montana's</h2><span class="status" id="status-mb"></span></div>
+      <div id="body-mb"></div>
+    </div>
+  </div>
+
+  <footer>
+    Read-only. This never writes to either truck's data — it only asks each one<br>
+    what it already knows, the same way the ⟳ button on the truck apps does.
+  </footer>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <div class="sheet">
+    <h3>Connect trucks</h3>
+    <div class="field-label">Mamma Mia — sync URL</div>
+    <input class="field" id="mm-url" placeholder="https://script.google.com/…/exec">
+    <div class="field-label">Mamma Mia — token</div>
+    <input class="field" id="mm-token" placeholder="calzone-focaccia-7495">
+    <div class="field-label">Montana's — sync URL</div>
+    <input class="field" id="mb-url" placeholder="https://script.google.com/…/exec">
+    <div class="field-label">Montana's — token</div>
+    <input class="field" id="mb-token" placeholder="flapjack-sunrise-3182">
+    <div class="sheet-actions">
+      <button class="btn" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Save &amp; refresh</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const KEY = 'owner-dash-v1';
+let prefs = { mm:{url:'',token:''}, mb:{url:'',token:''} };
+try{ const raw = localStorage.getItem(KEY); if(raw) prefs = Object.assign(prefs, JSON.parse(raw)); }catch(e){}
+function savePrefs(){ try{ localStorage.setItem(KEY, JSON.stringify(prefs)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+
+function stampChecked(){
+  $('asOf').textContent = 'Last checked ' + new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+}
+stampChecked();
+
+$('settingsBtn').onclick = () => {
+  $('mm-url').value = prefs.mm.url; $('mm-token').value = prefs.mm.token;
+  $('mb-url').value = prefs.mb.url; $('mb-token').value = prefs.mb.token;
+  $('backdrop').classList.add('show');
+};
+$('cancelBtn').onclick = () => $('backdrop').classList.remove('show');
+$('saveBtn').onclick = () => {
+  prefs.mm = { url:$('mm-url').value.trim(), token:$('mm-token').value.trim() };
+  prefs.mb = { url:$('mb-url').value.trim(), token:$('mb-token').value.trim() };
+  savePrefs();
+  $('backdrop').classList.remove('show');
+  loadAll();
+};
+
+function money(n){ return '$' + (Math.round((Number(n)||0)*100)/100).toFixed(2); }
+function daysAgo(dateStr){
+  if(!dateStr) return Infinity;
+  const [y,m,d] = dateStr.split('-').map(Number);
+  return Math.floor((Date.now() - new Date(y,m-1,d).getTime()) / 86400000);
+}
+
+async function readTruck(cfg){
+  if(!cfg.url || !cfg.token) return { connected:false, reason:'not-set' };
+  try{
+    const c = new AbortController();
+    const timer = setTimeout(() => c.abort(), 15000);
+    const res = await fetch(cfg.url + '?action=read&token=' + encodeURIComponent(cfg.token), { signal:c.signal });
+    clearTimeout(timer);
+    const data = await res.json();
+    if(data.error) return { connected:false, reason:data.error };
+    return { connected:true, doc:data.doc || {} };
+  }catch(e){
+    return { connected:false, reason:'unreachable' };
+  }
+}
+
+function renderTruck(prefix, result){
+  const statusEl = $('status-' + prefix), bodyEl = $('body-' + prefix);
+  if(!result.connected){
+    statusEl.textContent = result.reason === 'not-set' ? 'Not connected' : 'Can’t reach';
+    statusEl.className = 'status off';
+    bodyEl.innerHTML = '<div class="not-connected">' +
+      (result.reason === 'not-set'
+        ? 'No URL/token saved yet for this truck.'
+        : 'Saved, but the request failed — check the URL and token in ⌘ Connect trucks.') +
+      '</div>';
+    return;
+  }
+  const doc = result.doc;
+  const items = doc.items || [];
+  const need = items.filter(i => i.type === 'stock' && i.status === 'need').length;
+  const wasteWeek = (doc.wasteLog || []).filter(w => {
+    const t = Date.parse(w.at || ''); return !isNaN(t) && (Date.now() - t) < 7*86400000;
+  }).length;
+  const sales = (doc.salesLog || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+  const last = sales[sales.length - 1];
+  const stale = last ? daysAgo(last.date) : Infinity;
+
+  statusEl.textContent = need > 0 ? need + ' need order' : 'Stocked';
+  statusEl.className = 'status ' + (need > 0 ? 'need' : 'ok');
+
+  let salesHtml = '<span style="color:var(--faint)">No sales logged yet.</span>';
+  if(last){
+    const cash = Number(last.cash)||0, card = Number(last.card)||0;
+    salesHtml = '<b>' + money(cash+card) + '</b> on ' + last.date +
+      ' (cash ' + money(cash) + ' + card ' + money(card) + ')' +
+      (stale > 1 ? ' <span style="color:var(--faint)">— ' + stale + ' days ago</span>' : '');
+  }
+
+  bodyEl.innerHTML =
+    '<div class="stat-row">' +
+      '<div class="stat' + (need>0?' need':'') + '"><div class="n">' + need + '</div><div class="l">Need order</div></div>' +
+      '<div class="stat"><div class="n">' + wasteWeek + '</div><div class="l">Waste, 7d</div></div>' +
+      '<div class="stat"><div class="n">' + items.length + '</div><div class="l">Tracked items</div></div>' +
+    '</div>' +
+    '<div class="sales">' + salesHtml + '</div>';
+}
+
+let loading = false;
+async function loadAll(){
+  if(loading) return;
+  loading = true;
+  $('refreshBtn').textContent = '⟳ Checking…';
+  try{
+    const [mm, mb] = await Promise.all([ readTruck(prefs.mm), readTruck(prefs.mb) ]);
+    renderTruck('mm', mm);
+    renderTruck('mb', mb);
+    stampChecked();
+  } finally {
+    loading = false;
+    $('refreshBtn').textContent = '⟳ Refresh';
+  }
+}
+loadAll();
+
+$('refreshBtn').onclick = loadAll;
+
+/* Same pattern as the truck apps: recheck every 60s while the tab is
+   visible, and immediately whenever you switch back to it — so numbers
+   don't go stale just because this was left open in a background tab. */
+setInterval(() => { if(!document.hidden) loadAll(); }, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) loadAll(); });
+</script>
+</body>
+</html>
