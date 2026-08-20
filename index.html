@@ -11,6 +11,9 @@
     --need:#B3401F; --need-soft:#FAE4DC;
     --ok:#3C7A4A; --ok-soft:#E5F1E6;
     --off:#8A8375; --off-soft:#EDEAE1;
+    /* Amber sits between "fine" and "wrong": a business nobody has touched for
+       a few days, an inspection coming up, a reading never taken. */
+    --warn:#8A6212; --warn-soft:#F7EEDA;
     --pizza:#1E5B3A; --wheels:#2B4A2A; --kitchen:#6E1B2E; --montanas:#7A4A1F;
     --shadow:0 1px 2px rgba(30,25,15,.06), 0 6px 20px rgba(30,25,15,.06);
     --display:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
@@ -44,15 +47,68 @@
   .status.ok{background:var(--ok-soft);color:var(--ok);}
   .status.off{background:var(--off-soft);color:var(--off);}
   .status.need{background:var(--need-soft);color:var(--need);}
+  .status.warn{background:var(--warn-soft);color:var(--warn);}
+
+  /* Staleness. The single most misleading thing this screen used to do was
+     show a business nobody had opened in a week as "Stocked", identical to one
+     that is genuinely fine. This line runs above the numbers for that reason:
+     if it is red, nothing below it can be trusted. */
+  .touched{display:flex;align-items:center;gap:7px;font-size:.82rem;margin-bottom:14px;
+    padding:8px 11px;border-radius:10px;background:var(--page);border:1px solid var(--border);}
+  .touched .pip{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0;}
+  .touched.warn{background:var(--warn-soft);border-color:#E8DBBB;color:var(--warn);}
+  .touched.warn .pip{background:var(--warn);}
+  .touched.bad{background:var(--need-soft);border-color:#F0CFC3;color:var(--need);}
+  .touched.bad .pip{background:var(--need);}
+  .touched b{font-weight:800;}
 
   .stat-row{display:flex;gap:10px;margin-bottom:14px;}
   .stat{flex:1;background:var(--page);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;}
   .stat .n{font-family:var(--display);font-size:1.5rem;font-weight:700;line-height:1;}
   .stat.need .n{color:var(--need);}
   .stat .l{font-size:.65rem;color:var(--faint);margin-top:5px;text-transform:uppercase;letter-spacing:.4px;font-weight:800;}
+  .stat .sublabel{font-size:.6rem;color:var(--faint);margin-top:3px;font-style:italic;letter-spacing:0;text-transform:none;font-weight:600;}
 
-  .sales{font-size:.85rem;color:var(--dim);border-top:1px solid var(--border);padding-top:12px;}
+  /* Safety: fire extinguisher dates, hood cleaning, walk-in and freezer temps.
+     Only ever lists what is wrong or unknown — a card full of green ticks is
+     noise you learn to scroll past. */
+  .section{border-top:1px solid var(--border);padding-top:12px;margin-top:12px;}
+  .section-label{font-size:.65rem;font-weight:800;color:var(--faint);text-transform:uppercase;
+    letter-spacing:.4px;margin-bottom:8px;}
+  .safety-row{display:flex;align-items:baseline;gap:8px;font-size:.82rem;padding:4px 0;line-height:1.35;}
+  .safety-row .tag{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;
+    padding:2px 6px;border-radius:5px;flex-shrink:0;}
+  .tag.bad{background:var(--need-soft);color:var(--need);}
+  .tag.warn{background:var(--warn-soft);color:var(--warn);}
+  .safety-row .what{flex:1;}
+  .safety-row .detail{color:var(--dim);font-size:.78rem;}
+  .all-good{font-size:.82rem;color:var(--ok);}
+
+  .sales{font-size:.85rem;color:var(--dim);}
   .sales b{color:var(--ink);}
+  .sales .big{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);}
+  .delta{font-size:.78rem;font-weight:800;}
+  .delta.up{color:var(--ok);} .delta.down{color:var(--need);}
+  .muted{color:var(--faint);}
+
+  /* One combined order list, so a shop run is a single sheet of paper rather
+     than four apps opened one after another. */
+  .orders{background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:20px;box-shadow:var(--shadow);margin-top:16px;}
+  .orders h2{font-family:var(--display);font-size:1.2rem;margin:0 0 4px;}
+  .orders .hint{font-size:.78rem;color:var(--faint);margin-bottom:14px;}
+  .biz-block{margin-top:16px;}
+  .biz-block:first-of-type{margin-top:0;}
+  .biz-name{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--dim);padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:8px;
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+  .biz-name .cost{font-weight:800;color:var(--ink);letter-spacing:0;text-transform:none;font-size:.8rem;}
+  .vendor-name{font-size:.68rem;font-weight:800;color:var(--faint);text-transform:uppercase;
+    letter-spacing:.4px;margin:10px 0 4px;}
+  .oitem{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;padding:3px 0;}
+  .oitem .qty{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .oitem .cat{color:var(--faint);font-size:.72rem;}
+  .none-flagged{font-size:.85rem;color:var(--faint);padding:4px 0;}
 
   .not-connected{color:var(--faint);font-size:.85rem;text-align:center;padding:26px 10px;}
   .not-connected button{margin-top:10px;}
@@ -108,6 +164,9 @@
       <div id="body-montanas"></div>
     </div>
   </div>
+
+  <div class="group-label">Order list</div>
+  <div class="orders" id="orders"></div>
 
   <footer>
     Read-only. This never writes to anything — it only asks each app what it<br>
@@ -215,6 +274,456 @@ let autoConnected = false, autoConnectNote = '';
 
 const $ = id => document.getElementById(id);
 
+/* ==== PRICING-CORE-START ==== */
+/* Lifted verbatim from panatieris/index.html. The pizzeria already knows how
+   to split an order between distributors and cost it; duplicating that logic
+   here by hand would guarantee the two screens eventually disagree about what
+   an order costs. If it changes there, re-copy it here. */
+var VENDOR_DEFAULTS = [{ id:'v1', name:'Ferraro' }, { id:'v2', name:'Destefano' }];
+
+/* Same tolerant parsing as parseMoney, but a price of zero or less is a
+   data-entry slip rather than a real quote, so it reads as "not priced". */
+function priceNum(v){
+  if(typeof v === 'number') return isFinite(v) && v > 0 ? v : NaN;
+  var s = String(v == null ? '' : v).trim().replace(/[$€£\s]/g, '');
+  if(!s) return NaN;
+  if(s.indexOf(',') > -1 && s.indexOf('.') > -1){
+    s = s.lastIndexOf(',') > s.lastIndexOf('.')
+      ? s.replace(/\./g, '').replace(',', '.')
+      : s.replace(/,/g, '');
+  } else if(s.indexOf(',') > -1){
+    s = s.replace(',', '.');
+  }
+  var n = parseFloat(s);
+  return isFinite(n) && n > 0 ? n : NaN;
+}
+
+function unitCost(entry){
+  if(!entry) return NaN;
+  var p = priceNum(entry.price);
+  if(isNaN(p)) return NaN;
+  var q = priceNum(entry.qty);
+  return isNaN(q) ? NaN : p / q;
+}
+
+/* Compares one item across vendors and says which is cheaper, and how much to
+   trust that answer. 'unit' means both sides were pack-adjusted; 'sticker'
+   means at least one side had no pack size, so we compared the price tag alone
+   and the screen must say so rather than implying a like-for-like win. */
+function comparePrices(item, vendorIds){
+  var ids = vendorIds && vendorIds.length ? vendorIds : ['v1','v2'];
+  var prices = (item && item.prices) || {};
+  var priced = ids.filter(function(id){ return !isNaN(priceNum((prices[id] || {}).price)); });
+  if(!priced.length) return { mode:'none', winner:null, priced:[], values:{}, delta:null };
+  if(priced.length === 1){
+    var only = {};
+    only[priced[0]] = priceNum(prices[priced[0]].price);
+    return { mode:'single', winner:priced[0], priced:priced, values:only, delta:null };
+  }
+  var allUnit = priced.every(function(id){ return !isNaN(unitCost(prices[id])); });
+  var values = {}, winner = null, best = Infinity;
+  priced.forEach(function(id){
+    var v = allUnit ? unitCost(prices[id]) : priceNum(prices[id].price);
+    values[id] = v;
+    if(v < best){ best = v; winner = id; }   // strict < keeps ties on the first vendor
+  });
+  var runnerUp = Infinity;
+  priced.forEach(function(id){ if(id !== winner && values[id] < runnerUp) runnerUp = values[id]; });
+  return {
+    mode: allUnit ? 'unit' : 'sticker',
+    winner: winner, priced: priced, values: values,
+    delta: isFinite(runnerUp) ? runnerUp - best : null
+  };
+}
+
+/* An item nobody has priced lands in `none` rather than being dropped or
+   quietly handed to one vendor — a half-priced catalogue must not lose items
+   off the order. */
+function splitOrder(items, vendorIds){
+  var ids = vendorIds && vendorIds.length ? vendorIds : ['v1','v2'];
+  var out = { none: [] };
+  ids.forEach(function(id){ out[id] = []; });
+  (items || []).forEach(function(i){
+    var c = comparePrices(i, ids);
+    (c.winner && out[c.winner] ? out[c.winner] : out.none).push(i);
+  });
+  return out;
+}
+
+function lineCost(item, vendorId){
+  var e = item && item.prices && item.prices[vendorId];
+  var p = priceNum(e && e.price);
+  if(isNaN(p)) return NaN;
+  var par = priceNum(item.par);
+  return p * (isNaN(par) ? 1 : par);
+}
+/* ==== PRICING-CORE-END ==== */
+
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function money(n){ return '$' + (Math.round((Number(n)||0)*100)/100).toFixed(2); }
+function money0(n){ return '$' + Math.round(Number(n)||0).toLocaleString('en-US'); }
+function ts(v){ const n = Date.parse(v||''); return isNaN(n) ? 0 : n; }
+
+/* "2026-08-12" is parsed by Date as UTC midnight, so anywhere west of London
+   an inspection due tomorrow reads as already overdue. Parse plain dates as
+   LOCAL and count whole days from the start of today, exactly as the apps do. */
+function tsLocalDate(s){
+  if(typeof s !== 'string') return 0;
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return ts(s);
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  return isNaN(d.getTime()) ? 0 : d.getTime();
+}
+function startOfToday(){
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+}
+function daysAgo(dateStr){
+  if(!dateStr) return Infinity;
+  const t = tsLocalDate(dateStr);
+  if(!t) return Infinity;
+  return Math.round((startOfToday() - t) / 86400000);
+}
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const due = tsLocalDate(dateStr);
+  if(!due) return null;
+  return Math.round((due - startOfToday()) / 86400000);
+}
+/* Plain-English gap, so "last touched" reads like a sentence rather than a
+   number the reader has to convert. */
+function agoText(ms){
+  const mins = Math.floor(ms / 60000);
+  if(mins < 2)   return 'just now';
+  if(mins < 60)  return mins + ' minutes ago';
+  const hrs = Math.floor(mins / 60);
+  if(hrs < 24)   return hrs === 1 ? 'an hour ago' : hrs + ' hours ago';
+  const days = Math.floor(hrs / 24);
+  return days === 1 ? 'yesterday' : days + ' days ago';
+}
+
+/* The apps' own rules, so a row amber here is amber inside the app too. */
+function checkState(i){
+  if(!i.nextDue) return 'warn';
+  const days = daysUntil(i.nextDue);
+  if(days === null) return 'warn';
+  if(days < 0) return 'bad';
+  if(days <= 30) return 'warn';
+  return 'good';
+}
+function readingState(i){
+  if(!i.logs || !i.logs.length) return 'warn';
+  const last = i.logs[i.logs.length-1];
+  return (last.value < i.min || last.value > i.max) ? 'bad' : 'good';
+}
+
+function vendorsOf(doc){
+  const vs = (doc && doc.settings && doc.settings.vendors) || [];
+  return VENDOR_DEFAULTS.map(d => {
+    const found = vs.filter(v => v && v.id === d.id)[0];
+    const name = found && String(found.name || '').trim();
+    return { id:d.id, name: name || d.name };
+  });
+}
+
+async function readSite(cfg){
+  if(!cfg.url || !cfg.token) return { connected:false, reason:'not-set' };
+  try{
+    const c = new AbortController();
+    const timer = setTimeout(() => c.abort(), 15000);
+    const res = await fetch(cfg.url + '?action=read&token=' + encodeURIComponent(cfg.token), { signal:c.signal });
+    clearTimeout(timer);
+    const data = await res.json();
+    if(data.error) return { connected:false, reason:data.error };
+    return { connected:true, doc:data.doc || {} };
+  }catch(e){
+    return { connected:false, reason:'unreachable' };
+  }
+}
+
+/* ------------------------------------------------------------- analysis -- */
+/* Everything the cards and the order list need, worked out once per business
+   so the two never disagree. */
+function analyse(doc){
+  const items = doc.items || [];
+  const needItems = items.filter(i => i.type === 'stock' && i.status === 'need');
+
+  /* Staleness. The newest updatedAt across every item is the closest thing
+     these apps have to "somebody was here". Items seeded but never touched
+     carry a null updatedAt, which parses to 0 and is correctly ignored. */
+  let newest = 0;
+  items.forEach(i => { const t = ts(i.updatedAt); if(t > newest) newest = t; });
+  const sinceMs = newest ? Date.now() - newest : Infinity;
+  const staleDays = newest ? sinceMs / 86400000 : Infinity;
+  const staleLevel = staleDays > 5 ? 'bad' : (staleDays > 2 ? 'warn' : 'ok');
+
+  /* Safety. Only what is wrong or unknown gets reported. */
+  const safety = [];
+  items.filter(i => i.type === 'check').forEach(i => {
+    const st = checkState(i);
+    if(st === 'good') return;
+    const d = daysUntil(i.nextDue);
+    safety.push({
+      level: st, name: i.name,
+      detail: !i.nextDue ? 'no date ever recorded'
+            : d < 0      ? 'overdue by ' + Math.abs(d) + (Math.abs(d) === 1 ? ' day' : ' days')
+                         : 'due in ' + d + (d === 1 ? ' day' : ' days')
+    });
+  });
+  /* Temperature logs fail in two different ways and the app's own readingState
+     only catches one of them. A reading outside its bounds is obviously bad.
+     But a walk-in whose last reading was a perfect 37°F a fortnight ago is not
+     "good" — nobody has checked it, and that is exactly what an inspector
+     asks for. So recency is judged separately from the value. */
+  items.filter(i => i.type === 'log').forEach(i => {
+    const logs = i.logs || [];
+    const last = logs[logs.length-1];
+    const range = i.min + '–' + i.max + (i.unit || '');
+    if(readingState(i) === 'bad'){
+      safety.push({ level:'bad', name:i.name,
+        detail: last.value + (i.unit || '') + ' — outside ' + range +
+                ' · ' + agoText(Date.now() - ts(last.at)) });
+      return;
+    }
+    if(!last){
+      safety.push({ level:'warn', name:i.name, detail:'never logged · should be ' + range });
+      return;
+    }
+    const ageDays = (Date.now() - ts(last.at)) / 86400000;
+    if(ageDays > 7){
+      safety.push({ level:'bad', name:i.name,
+        detail:'not logged in ' + Math.floor(ageDays) + ' days · last was ' + last.value + (i.unit || '') });
+    } else if(ageDays > 2){
+      safety.push({ level:'warn', name:i.name,
+        detail:'last logged ' + agoText(Date.now() - ts(last.at)) + ' · ' + last.value + (i.unit || '') });
+    }
+  });
+  safety.sort((a,b) => (a.level === b.level) ? 0 : (a.level === 'bad' ? -1 : 1));
+
+  /* Sales: this week against last week. */
+  const sales = (doc.salesLog || []).filter(s => s && s.date);
+  const sumRange = (from, to) => sales.reduce((acc, s) => {
+    const d = daysAgo(s.date);
+    return (d >= from && d <= to) ? acc + (Number(s.cash)||0) + (Number(s.card)||0) : acc;
+  }, 0);
+  const countRange = (from, to) => sales.filter(s => {
+    const d = daysAgo(s.date); return d >= from && d <= to;
+  }).length;
+  const week    = sumRange(0, 6),  weekN = countRange(0, 6);
+  const prev    = sumRange(7, 13), prevN = countRange(7, 13);
+  const lastEntry = sales.slice().sort((a,b) => a.date.localeCompare(b.date))[sales.length-1];
+
+  /* Waste, in money where the price exists and a count where it does not.
+     Only the pizzeria carries prices at all, and only for items priced by
+     hand, so a total here is almost always partial — the caller must say so
+     rather than presenting a number that looks like the whole bill. */
+  const ids = vendorsOf(doc).map(v => v.id);
+  const byId = {};
+  items.forEach(i => { byId[i.id] = i; });
+  const waste7 = (doc.wasteLog || []).filter(w => {
+    const t = ts(w.at); return t && (Date.now() - t) < 7*86400000;
+  });
+  let wasteCost = 0, wastePriced = 0;
+  waste7.forEach(w => {
+    const item = byId[w.itemId];
+    const cmp = item ? comparePrices(item, ids) : null;
+    if(!cmp || !cmp.winner) return;
+    const p = priceNum(((item.prices || {})[cmp.winner] || {}).price);
+    if(isNaN(p)) return;
+    const qty = Number(w.qty);
+    if(!isFinite(qty) || qty <= 0) return;
+    wasteCost += p * qty;
+    wastePriced++;
+  });
+
+  return {
+    items, needItems, need:needItems.length,
+    newest, sinceMs, staleDays, staleLevel,
+    safety, safetyBad: safety.filter(s => s.level === 'bad').length,
+    week, weekN, prev, prevN, lastEntry, hasSales: sales.length > 0,
+    waste7:waste7.length, wasteCost, wastePriced,
+    vendors: vendorsOf(doc), doc
+  };
+}
+
+/* ---------------------------------------------------------------- cards -- */
+function renderSite(prefix, result){
+  const statusEl = $('status-' + prefix), bodyEl = $('body-' + prefix);
+  if(!result.connected){
+    statusEl.textContent = result.reason === 'not-set' ? 'Not connected' : 'Can’t reach';
+    statusEl.className = 'status off';
+    bodyEl.innerHTML = '<div class="not-connected">' +
+      (result.reason === 'not-set'
+        ? 'No URL/token saved yet.'
+        : 'Saved, but the request failed — check the URL and token under ⚙ Connect.') +
+      '</div>';
+    return;
+  }
+  const a = result.analysis;
+
+  /* The pill shows the most urgent true thing, worst first. "Stocked" is the
+     last resort, not the default. */
+  let pill = 'Stocked', pillClass = 'ok';
+  if(a.safetyBad)                 { pill = 'Safety overdue'; pillClass = 'need'; }
+  else if(a.staleLevel === 'bad') { pill = a.newest ? 'Quiet ' + Math.floor(a.staleDays) + 'd' : 'Never used'; pillClass = 'need'; }
+  else if(a.need > 0)             { pill = a.need + ' need order';  pillClass = 'need'; }
+  else if(a.staleLevel === 'warn'){ pill = 'Quiet ' + Math.floor(a.staleDays) + 'd'; pillClass = 'warn'; }
+  else if(a.safety.length)        { pill = 'Checks due'; pillClass = 'warn'; }
+  statusEl.textContent = pill;
+  statusEl.className = 'status ' + pillClass;
+
+  const touchedCls = a.staleLevel === 'ok' ? '' : ' ' + a.staleLevel;
+  const touchedTxt = a.newest
+    ? 'Last touched <b>' + esc(agoText(a.sinceMs)) + '</b>'
+    : '<b>Never touched</b> — no item on this app has ever been updated';
+
+  /* Waste tile: money when every wasted item had a price, money plus a
+     remainder when only some did, a plain count when none did. Never a total
+     that looks complete when it is not. */
+  let wasteBig, wasteSub = '';
+  if(a.waste7 === 0){ wasteBig = '0'; }
+  else if(a.wastePriced === a.waste7){ wasteBig = money0(a.wasteCost); }
+  else if(a.wastePriced > 0){
+    wasteBig = money0(a.wasteCost);
+    wasteSub = '+ ' + (a.waste7 - a.wastePriced) + ' unpriced';
+  } else {
+    wasteBig = String(a.waste7);
+    wasteSub = 'no prices set';
+  }
+  const wasteLabel = (a.wastePriced > 0) ? 'Waste, 7d' : 'Waste items, 7d';
+
+  let safetyHtml;
+  if(!a.safety.length){
+    safetyHtml = '<div class="all-good">✓ All checks current.</div>';
+  } else {
+    safetyHtml = a.safety.map(s =>
+      '<div class="safety-row">' +
+        '<span class="tag ' + s.level + '">' + (s.level === 'bad' ? 'Overdue' : 'Check') + '</span>' +
+        '<span class="what">' + esc(s.name) +
+          '<div class="detail">' + esc(s.detail) + '</div>' +
+        '</span>' +
+      '</div>').join('');
+  }
+
+  let salesHtml;
+  if(!a.hasSales){
+    salesHtml = '<span class="muted">No sales ever logged.</span>';
+  } else if(a.weekN === 0){
+    salesHtml = '<span class="muted">Nothing logged in the last 7 days.</span>' +
+      (a.lastEntry ? '<div class="muted" style="margin-top:4px;font-size:.78rem;">Last entry ' +
+        esc(a.lastEntry.date) + ' — ' + daysAgo(a.lastEntry.date) + ' days ago</div>' : '');
+  } else {
+    let cmp;
+    if(a.prevN === 0){
+      cmp = '<span class="muted">no figures for the week before</span>';
+    } else {
+      const pct = Math.round(((a.week - a.prev) / a.prev) * 100);
+      const up  = a.week >= a.prev;
+      cmp = '<span class="delta ' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' +
+            Math.abs(pct) + '%</span> <span class="muted">vs ' + money0(a.prev) + ' the week before</span>';
+    }
+    salesHtml = '<span class="big">' + money0(a.week) + '</span> ' +
+      '<span class="muted">last 7 days</span>' +
+      '<div style="margin-top:5px;">' + cmp + '</div>' +
+      (a.weekN < 7 ? '<div class="muted" style="margin-top:4px;font-size:.75rem;">' +
+        a.weekN + ' of 7 days logged</div>' : '');
+  }
+
+  bodyEl.innerHTML =
+    '<div class="touched' + touchedCls + '"><span class="pip"></span><span>' + touchedTxt + '</span></div>' +
+    '<div class="stat-row">' +
+      '<div class="stat' + (a.need>0?' need':'') + '"><div class="n">' + a.need + '</div><div class="l">Need order</div></div>' +
+      '<div class="stat"><div class="n">' + wasteBig + '</div><div class="l">' + wasteLabel + '</div>' +
+        (wasteSub ? '<div class="sublabel">' + esc(wasteSub) + '</div>' : '') + '</div>' +
+      '<div class="stat"><div class="n">' + a.items.length + '</div><div class="l">Tracked items</div></div>' +
+    '</div>' +
+    '<div class="section"><div class="section-label">Safety</div>' + safetyHtml + '</div>' +
+    '<div class="section"><div class="section-label">Sales</div><div class="sales">' + salesHtml + '</div></div>';
+}
+
+/* ----------------------------------------------------------- order list -- */
+function renderOrders(results){
+  const el = $('orders');
+  const blocks = [];
+  let grand = 0, anyCost = false, totalItems = 0;
+
+  SITES.forEach((s, n) => {
+    const r = results[n];
+    if(!r.connected) return;
+    const a = r.analysis;
+    if(!a.need) return;
+    totalItems += a.need;
+
+    /* The pizzeria is the only app that carries distributor prices, so it is
+       the only one that can be split by who is cheaper. The others list flat —
+       inventing a split for them would be a guess dressed as an answer. */
+    const ids = a.vendors.map(v => v.id);
+    const anyPriced = a.needItems.some(i => comparePrices(i, ids).winner);
+    let inner = '', blockCost = 0, blockPriced = 0;
+
+    if(anyPriced){
+      const split = splitOrder(a.needItems, ids);
+      a.vendors.forEach(v => {
+        const list = split[v.id] || [];
+        if(!list.length) return;
+        let sub = 0, subPriced = 0;
+        const rows = list.map(i => {
+          const c = lineCost(i, v.id);
+          if(!isNaN(c)){ sub += c; subPriced++; }
+          return '<div class="oitem"><span>' + esc(i.name) +
+            ' <span class="cat">' + esc(i.cat || '') + '</span></span>' +
+            '<span class="qty">' + (i.par || 0) + ' ' + esc(i.unit || '') +
+            (isNaN(c) ? '' : ' · ' + money(c)) + '</span></div>';
+        }).join('');
+        blockCost += sub; blockPriced += subPriced;
+        inner += '<div class="vendor-name">' + esc(v.name) +
+          (subPriced ? ' — ' + money(sub) + (subPriced < list.length ? ' + ' + (list.length-subPriced) + ' unpriced' : '') : '') +
+          '</div>' + rows;
+      });
+      const rest = split.none || [];
+      if(rest.length){
+        inner += '<div class="vendor-name">Not priced yet</div>' + rest.map(i =>
+          '<div class="oitem"><span>' + esc(i.name) +
+          ' <span class="cat">' + esc(i.cat || '') + '</span></span>' +
+          '<span class="qty">' + (i.par || 0) + ' ' + esc(i.unit || '') + '</span></div>').join('');
+      }
+    } else {
+      inner = a.needItems.map(i =>
+        '<div class="oitem"><span>' + esc(i.name) +
+        ' <span class="cat">' + esc(i.cat || '') + '</span></span>' +
+        '<span class="qty">' + (i.par || 0) + ' ' + esc(i.unit || '') + '</span></div>').join('');
+    }
+
+    if(blockPriced){ grand += blockCost; anyCost = true; }
+    blocks.push('<div class="biz-block"><div class="biz-name"><span>' + esc(s.name) +
+      ' · ' + a.need + (a.need === 1 ? ' item' : ' items') + '</span>' +
+      (blockPriced ? '<span class="cost">' + money(blockCost) +
+        (blockPriced < a.need ? ' + ' + (a.need - blockPriced) + ' unpriced' : '') + '</span>' : '') +
+      '</div>' + inner + '</div>');
+  });
+
+  const connected = results.filter(r => r.connected).length;
+  if(!connected){
+    el.innerHTML = '<h2>Everything to order</h2>' +
+      '<div class="hint">Nothing connected yet — add a URL and token under ⚙ Connect.</div>';
+    return;
+  }
+  if(!blocks.length){
+    el.innerHTML = '<h2>Everything to order</h2>' +
+      '<div class="hint">Across all connected businesses.</div>' +
+      '<div class="none-flagged">Nothing is flagged for order right now.</div>';
+    return;
+  }
+  el.innerHTML = '<h2>Everything to order</h2>' +
+    '<div class="hint">' + totalItems + ' item' + (totalItems === 1 ? '' : 's') +
+    ' flagged across ' + connected + ' connected business' + (connected === 1 ? '' : 'es') +
+    (anyCost ? ' · ' + money(grand) + ' of it priced' : ' · no prices entered yet, so no cost shown') +
+    '</div>' + blocks.join('');
+}
+
 function stampChecked(){
   let txt = 'Last checked ' + new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
   if(autoConnectNote) txt += ' · ' + autoConnectNote;
@@ -239,70 +748,6 @@ $('saveBtn').onclick = () => {
   loadAll();
 };
 
-function money(n){ return '$' + (Math.round((Number(n)||0)*100)/100).toFixed(2); }
-function daysAgo(dateStr){
-  if(!dateStr) return Infinity;
-  const [y,m,d] = dateStr.split('-').map(Number);
-  return Math.floor((Date.now() - new Date(y,m-1,d).getTime()) / 86400000);
-}
-
-async function readSite(cfg){
-  if(!cfg.url || !cfg.token) return { connected:false, reason:'not-set' };
-  try{
-    const c = new AbortController();
-    const timer = setTimeout(() => c.abort(), 15000);
-    const res = await fetch(cfg.url + '?action=read&token=' + encodeURIComponent(cfg.token), { signal:c.signal });
-    clearTimeout(timer);
-    const data = await res.json();
-    if(data.error) return { connected:false, reason:data.error };
-    return { connected:true, doc:data.doc || {} };
-  }catch(e){
-    return { connected:false, reason:'unreachable' };
-  }
-}
-
-function renderSite(prefix, result){
-  const statusEl = $('status-' + prefix), bodyEl = $('body-' + prefix);
-  if(!result.connected){
-    statusEl.textContent = result.reason === 'not-set' ? 'Not connected' : 'Can’t reach';
-    statusEl.className = 'status off';
-    bodyEl.innerHTML = '<div class="not-connected">' +
-      (result.reason === 'not-set'
-        ? 'No URL/token saved yet.'
-        : 'Saved, but the request failed — check the URL and token under ⚙ Connect.') +
-      '</div>';
-    return;
-  }
-  const doc = result.doc;
-  const items = doc.items || [];
-  const need = items.filter(i => i.type === 'stock' && i.status === 'need').length;
-  const wasteWeek = (doc.wasteLog || []).filter(w => {
-    const t = Date.parse(w.at || ''); return !isNaN(t) && (Date.now() - t) < 7*86400000;
-  }).length;
-  const sales = (doc.salesLog || []).slice().sort((a,b) => a.date.localeCompare(b.date));
-  const last = sales[sales.length - 1];
-  const stale = last ? daysAgo(last.date) : Infinity;
-
-  statusEl.textContent = need > 0 ? need + ' need order' : 'Stocked';
-  statusEl.className = 'status ' + (need > 0 ? 'need' : 'ok');
-
-  let salesHtml = '<span style="color:var(--faint)">No sales logged yet.</span>';
-  if(last){
-    const cash = Number(last.cash)||0, card = Number(last.card)||0;
-    salesHtml = '<b>' + money(cash+card) + '</b> on ' + last.date +
-      ' (cash ' + money(cash) + ' + card ' + money(card) + ')' +
-      (stale > 1 ? ' <span style="color:var(--faint)">— ' + stale + ' days ago</span>' : '');
-  }
-
-  bodyEl.innerHTML =
-    '<div class="stat-row">' +
-      '<div class="stat' + (need>0?' need':'') + '"><div class="n">' + need + '</div><div class="l">Need order</div></div>' +
-      '<div class="stat"><div class="n">' + wasteWeek + '</div><div class="l">Waste, 7d</div></div>' +
-      '<div class="stat"><div class="n">' + items.length + '</div><div class="l">Tracked items</div></div>' +
-    '</div>' +
-    '<div class="sales">' + salesHtml + '</div>';
-}
-
 let loading = false;
 async function loadAll(){
   if(loading) return;
@@ -312,7 +757,9 @@ async function loadAll(){
     /* All four at once. One slow or unreachable site must not hold up the
        others, so each result is rendered against its own card. */
     const results = await Promise.all(SITES.map(s => readSite(prefs[s.id])));
+    results.forEach(r => { if(r.connected) r.analysis = analyse(r.doc); });
     SITES.forEach((s, i) => renderSite(s.id, results[i]));
+    renderOrders(results);
     stampChecked();
   } finally {
     loading = false;
