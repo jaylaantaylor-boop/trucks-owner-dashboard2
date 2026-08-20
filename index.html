@@ -178,10 +178,47 @@ try{
 
 function savePrefs(){ try{ localStorage.setItem(KEY, JSON.stringify(prefs)); }catch(e){} }
 
+/* Auto-connect via link: ?connect=<base64 of the whole config>. Same idea as
+   the ?connect= link on each app, but this one carries four URL/token pairs at
+   once, so it is packed as base64 JSON rather than loose query parameters.
+
+   The link is wiped out of the address bar the moment it is read, so the
+   tokens do not sit on screen or linger in browser history.
+
+   Anything already saved on this device wins over the link, so re-opening an
+   old link can never quietly overwrite a working setup. Add &force=1 to
+   deliberately replace what is there. */
+let autoConnected = false, autoConnectNote = '';
+(function autoConnectFromLink(){
+  try{
+    const params = new URLSearchParams(location.search);
+    const blob = params.get('connect');
+    if(!blob) return;
+    const force = params.get('force') === '1';
+    const incoming = JSON.parse(decodeURIComponent(escape(atob(blob.replace(/-/g,'+').replace(/_/g,'/')))));
+    let added = 0, kept = 0;
+    SITES.forEach(s => {
+      const inc = incoming[s.id];
+      if(!inc || !inc.url) return;
+      const have = prefs[s.id] && prefs[s.id].url;
+      if(have && !force){ kept++; return; }
+      prefs[s.id] = { url:String(inc.url).trim(), token:String(inc.token || '').trim() };
+      added++;
+    });
+    if(added){ savePrefs(); autoConnected = true; }
+    autoConnectNote = added + ' connected' + (kept ? ', ' + kept + ' left as they were' : '');
+    history.replaceState(null, '', location.pathname);
+  }catch(e){
+    autoConnectNote = 'that connect link could not be read';
+  }
+})();
+
 const $ = id => document.getElementById(id);
 
 function stampChecked(){
-  $('asOf').textContent = 'Last checked ' + new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  let txt = 'Last checked ' + new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  if(autoConnectNote) txt += ' · ' + autoConnectNote;
+  $('asOf').textContent = txt;
 }
 stampChecked();
 
