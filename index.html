@@ -156,7 +156,7 @@
   <div class="group-label">Trucks</div>
   <div class="trucks">
     <div class="truck" id="truck-wheels">
-      <div class="truck-head"><span class="dot wheels"></span><h2>Panatieri's on Wheels</h2><span class="status" id="status-wheels"></span></div>
+      <div class="truck-head"><span class="dot wheels"></span><h2>Mamma Mia Truck</h2><span class="status" id="status-wheels"></span></div>
       <div id="body-wheels"></div>
     </div>
     <div class="truck" id="truck-montanas">
@@ -185,9 +185,9 @@
     <input class="field" id="kitchen-url" placeholder="https://script.google.com/…/exec">
     <div class="field-label">Main Kitchen — token</div>
     <input class="field" id="kitchen-token" type="password" autocomplete="off">
-    <div class="field-label">Panatieri's on Wheels — sync URL</div>
+    <div class="field-label">Mamma Mia Truck — sync URL</div>
     <input class="field" id="wheels-url" placeholder="https://script.google.com/…/exec">
-    <div class="field-label">Panatieri's on Wheels — token</div>
+    <div class="field-label">Mamma Mia Truck — token</div>
     <input class="field" id="wheels-token" type="password" autocomplete="off">
     <div class="field-label">Montana's — sync URL</div>
     <input class="field" id="montanas-url" placeholder="https://script.google.com/…/exec">
@@ -210,7 +210,7 @@ const OLD_KEY = 'owner-dash-v1';   // two-truck version
 const SITES = [
   { id:'pizza',    name:"Panatieri's Pizza" },
   { id:'kitchen',  name:'Main Kitchen' },
-  { id:'wheels',   name:"Panatieri's on Wheels" },
+  { id:'wheels',   name:"Mamma Mia Truck" },   // id must stay 'wheels': saved settings key
   { id:'montanas', name:"Montana's" }
 ];
 
@@ -224,7 +224,7 @@ try{
   } else {
     /* First run of the four-way version. Carry over whatever the two-truck
        dashboard already had so nothing has to be typed in again: its `mm` was
-       the truck now called Panatieri's on Wheels, and `mb` was Montana's. */
+       the truck called Mamma Mia, and `mb` was Montana's. */
     const old = localStorage.getItem(OLD_KEY);
     if(old){
       const o = JSON.parse(old);
