@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trucks — Owner Dashboard</title>
+<title>Owner Dashboard</title>
 <style>
   :root{
     --page:#F2EFE9; --card:#FFFFFF; --ink:#211E19; --dim:#6B6558; --faint:#9C9584;
@@ -11,7 +11,7 @@
     --need:#B3401F; --need-soft:#FAE4DC;
     --ok:#3C7A4A; --ok-soft:#E5F1E6;
     --off:#8A8375; --off-soft:#EDEAE1;
-    --mm:#2B4A2A; --mb:#7A4A1F;
+    --pizza:#1E5B3A; --wheels:#2B4A2A; --kitchen:#6E1B2E; --montanas:#7A4A1F;
     --shadow:0 1px 2px rgba(30,25,15,.06), 0 6px 20px rgba(30,25,15,.06);
     --display:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -29,12 +29,16 @@
 
   .trucks{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
   @media (max-width:680px){ .trucks{grid-template-columns:1fr;} }
+  .group-label{font-size:.7rem;font-weight:800;color:var(--faint);text-transform:uppercase;
+    letter-spacing:.5px;margin:22px 0 9px;}
+  .group-label:first-of-type{margin-top:0;}
 
   .truck{background:var(--card);border:1px solid var(--border);border-radius:16px;
     padding:20px;box-shadow:var(--shadow);}
   .truck-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
   .dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
-  .dot.mm{background:var(--mm);} .dot.mb{background:var(--mb);}
+  .dot.pizza{background:var(--pizza);} .dot.wheels{background:var(--wheels);}
+  .dot.kitchen{background:var(--kitchen);} .dot.montanas{background:var(--montanas);}
   .truck h2{font-family:var(--display);font-size:1.2rem;margin:0;flex:1;}
   .status{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px;}
   .status.ok{background:var(--ok-soft);color:var(--ok);}
@@ -55,7 +59,8 @@
 
   .backdrop{position:fixed;inset:0;background:rgba(30,25,15,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;}
   .backdrop.show{display:flex;}
-  .sheet{background:var(--card);border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:var(--shadow);}
+  .sheet{background:var(--card);border-radius:16px;max-width:440px;width:100%;padding:22px;
+    box-shadow:var(--shadow);max-height:88vh;overflow-y:auto;}
   .sheet h3{font-family:var(--display);margin:0 0 14px;font-size:1.15rem;}
   .field-label{font-size:.72rem;font-weight:800;color:var(--dim);margin:14px 0 5px;text-transform:uppercase;letter-spacing:.4px;}
   .field-label:first-of-type{margin-top:0;}
@@ -71,43 +76,64 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>Trucks</h1>
+      <h1>Everything</h1>
       <div class="sub" id="asOf"></div>
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn" id="refreshBtn">⟳ Refresh</button>
-      <button class="btn" id="settingsBtn">⚙ Connect trucks</button>
+      <button class="btn" id="settingsBtn">⚙ Connect</button>
     </div>
   </header>
 
+  <div class="group-label">Pizzeria</div>
   <div class="trucks">
-    <div class="truck" id="truck-mm">
-      <div class="truck-head"><span class="dot mm"></span><h2>Mamma Mia</h2><span class="status" id="status-mm"></span></div>
-      <div id="body-mm"></div>
+    <div class="truck" id="truck-pizza">
+      <div class="truck-head"><span class="dot pizza"></span><h2>Panatieri's Pizza</h2><span class="status" id="status-pizza"></span></div>
+      <div id="body-pizza"></div>
     </div>
-    <div class="truck" id="truck-mb">
-      <div class="truck-head"><span class="dot mb"></span><h2>Montana's</h2><span class="status" id="status-mb"></span></div>
-      <div id="body-mb"></div>
+    <div class="truck" id="truck-kitchen">
+      <div class="truck-head"><span class="dot kitchen"></span><h2>Main Kitchen</h2><span class="status" id="status-kitchen"></span></div>
+      <div id="body-kitchen"></div>
+    </div>
+  </div>
+
+  <div class="group-label">Trucks</div>
+  <div class="trucks">
+    <div class="truck" id="truck-wheels">
+      <div class="truck-head"><span class="dot wheels"></span><h2>Panatieri's on Wheels</h2><span class="status" id="status-wheels"></span></div>
+      <div id="body-wheels"></div>
+    </div>
+    <div class="truck" id="truck-montanas">
+      <div class="truck-head"><span class="dot montanas"></span><h2>Montana's</h2><span class="status" id="status-montanas"></span></div>
+      <div id="body-montanas"></div>
     </div>
   </div>
 
   <footer>
-    Read-only. This never writes to either truck's data — it only asks each one<br>
-    what it already knows, the same way the ⟳ button on the truck apps does.
+    Read-only. This never writes to anything — it only asks each app what it<br>
+    already knows, the same way the ⟳ button inside each app does.
   </footer>
 </div>
 
 <div class="backdrop" id="backdrop">
   <div class="sheet">
-    <h3>Connect trucks</h3>
-    <div class="field-label">Mamma Mia — sync URL</div>
-    <input class="field" id="mm-url" placeholder="https://script.google.com/…/exec">
-    <div class="field-label">Mamma Mia — token</div>
-    <input class="field" id="mm-token" placeholder="calzone-focaccia-7495">
+    <h3>Connect</h3>
+    <div class="field-label">Panatieri's Pizza — sync URL</div>
+    <input class="field" id="pizza-url" placeholder="https://script.google.com/…/exec">
+    <div class="field-label">Panatieri's Pizza — token</div>
+    <input class="field" id="pizza-token" type="password" autocomplete="off">
+    <div class="field-label">Main Kitchen — sync URL</div>
+    <input class="field" id="kitchen-url" placeholder="https://script.google.com/…/exec">
+    <div class="field-label">Main Kitchen — token</div>
+    <input class="field" id="kitchen-token" type="password" autocomplete="off">
+    <div class="field-label">Panatieri's on Wheels — sync URL</div>
+    <input class="field" id="wheels-url" placeholder="https://script.google.com/…/exec">
+    <div class="field-label">Panatieri's on Wheels — token</div>
+    <input class="field" id="wheels-token" type="password" autocomplete="off">
     <div class="field-label">Montana's — sync URL</div>
-    <input class="field" id="mb-url" placeholder="https://script.google.com/…/exec">
+    <input class="field" id="montanas-url" placeholder="https://script.google.com/…/exec">
     <div class="field-label">Montana's — token</div>
-    <input class="field" id="mb-token" placeholder="flapjack-sunrise-3182">
+    <input class="field" id="montanas-token" type="password" autocomplete="off">
     <div class="sheet-actions">
       <button class="btn" id="cancelBtn">Cancel</button>
       <button class="btn btn-primary" id="saveBtn">Save &amp; refresh</button>
@@ -117,9 +143,39 @@
 
 <script>
 'use strict';
-const KEY = 'owner-dash-v1';
-let prefs = { mm:{url:'',token:''}, mb:{url:'',token:''} };
-try{ const raw = localStorage.getItem(KEY); if(raw) prefs = Object.assign(prefs, JSON.parse(raw)); }catch(e){}
+const KEY     = 'owner-dash-v2';
+const OLD_KEY = 'owner-dash-v1';   // two-truck version
+
+/* The four businesses, in the order they appear on screen. Adding a fifth is
+   a matter of adding a row here and a card in the markup. */
+const SITES = [
+  { id:'pizza',    name:"Panatieri's Pizza" },
+  { id:'kitchen',  name:'Main Kitchen' },
+  { id:'wheels',   name:"Panatieri's on Wheels" },
+  { id:'montanas', name:"Montana's" }
+];
+
+let prefs = {};
+SITES.forEach(s => { prefs[s.id] = { url:'', token:'' }; });
+
+try{
+  const raw = localStorage.getItem(KEY);
+  if(raw){
+    prefs = Object.assign(prefs, JSON.parse(raw));
+  } else {
+    /* First run of the four-way version. Carry over whatever the two-truck
+       dashboard already had so nothing has to be typed in again: its `mm` was
+       the truck now called Panatieri's on Wheels, and `mb` was Montana's. */
+    const old = localStorage.getItem(OLD_KEY);
+    if(old){
+      const o = JSON.parse(old);
+      if(o.mm && o.mm.url) prefs.wheels   = { url:o.mm.url, token:o.mm.token || '' };
+      if(o.mb && o.mb.url) prefs.montanas = { url:o.mb.url, token:o.mb.token || '' };
+      localStorage.setItem(KEY, JSON.stringify(prefs));
+    }
+  }
+}catch(e){}
+
 function savePrefs(){ try{ localStorage.setItem(KEY, JSON.stringify(prefs)); }catch(e){} }
 
 const $ = id => document.getElementById(id);
@@ -130,14 +186,17 @@ function stampChecked(){
 stampChecked();
 
 $('settingsBtn').onclick = () => {
-  $('mm-url').value = prefs.mm.url; $('mm-token').value = prefs.mm.token;
-  $('mb-url').value = prefs.mb.url; $('mb-token').value = prefs.mb.token;
+  SITES.forEach(s => {
+    $(s.id + '-url').value   = prefs[s.id].url;
+    $(s.id + '-token').value = prefs[s.id].token;
+  });
   $('backdrop').classList.add('show');
 };
 $('cancelBtn').onclick = () => $('backdrop').classList.remove('show');
 $('saveBtn').onclick = () => {
-  prefs.mm = { url:$('mm-url').value.trim(), token:$('mm-token').value.trim() };
-  prefs.mb = { url:$('mb-url').value.trim(), token:$('mb-token').value.trim() };
+  SITES.forEach(s => {
+    prefs[s.id] = { url:$(s.id + '-url').value.trim(), token:$(s.id + '-token').value.trim() };
+  });
   savePrefs();
   $('backdrop').classList.remove('show');
   loadAll();
@@ -150,7 +209,7 @@ function daysAgo(dateStr){
   return Math.floor((Date.now() - new Date(y,m-1,d).getTime()) / 86400000);
 }
 
-async function readTruck(cfg){
+async function readSite(cfg){
   if(!cfg.url || !cfg.token) return { connected:false, reason:'not-set' };
   try{
     const c = new AbortController();
@@ -165,15 +224,15 @@ async function readTruck(cfg){
   }
 }
 
-function renderTruck(prefix, result){
+function renderSite(prefix, result){
   const statusEl = $('status-' + prefix), bodyEl = $('body-' + prefix);
   if(!result.connected){
     statusEl.textContent = result.reason === 'not-set' ? 'Not connected' : 'Can’t reach';
     statusEl.className = 'status off';
     bodyEl.innerHTML = '<div class="not-connected">' +
       (result.reason === 'not-set'
-        ? 'No URL/token saved yet for this truck.'
-        : 'Saved, but the request failed — check the URL and token in ⌘ Connect trucks.') +
+        ? 'No URL/token saved yet.'
+        : 'Saved, but the request failed — check the URL and token under ⚙ Connect.') +
       '</div>';
     return;
   }
@@ -213,9 +272,10 @@ async function loadAll(){
   loading = true;
   $('refreshBtn').textContent = '⟳ Checking…';
   try{
-    const [mm, mb] = await Promise.all([ readTruck(prefs.mm), readTruck(prefs.mb) ]);
-    renderTruck('mm', mm);
-    renderTruck('mb', mb);
+    /* All four at once. One slow or unreachable site must not hold up the
+       others, so each result is rendered against its own card. */
+    const results = await Promise.all(SITES.map(s => readSite(prefs[s.id])));
+    SITES.forEach((s, i) => renderSite(s.id, results[i]));
     stampChecked();
   } finally {
     loading = false;
