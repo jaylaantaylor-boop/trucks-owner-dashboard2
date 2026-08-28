@@ -125,6 +125,33 @@
   .sheet-actions .btn{flex:1;}
   .btn-primary{background:var(--ink);color:#fff;border-color:var(--ink);}
 
+  /* Open the app you are looking at. Deliberately at the FOOT of the card and
+     not in a launcher row at the top: by the time you reach it you have read
+     that business's numbers, so the link you tap is the one you meant. A row
+     of six at the top would make you choose again, and choosing is where you
+     open the wrong truck. */
+  .card-open{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:14px;padding-top:13px;border-top:1px solid var(--border);
+    font-size:.85rem;font-weight:800;color:var(--ink);text-decoration:none;
+  }
+  .card-open:hover{color:var(--pizza);}
+  .card-open .arrow{color:var(--faint);font-weight:700;}
+  .card-open:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px;}
+
+  .tools{display:flex;gap:12px;}
+  @media (max-width:520px){ .tools{flex-direction:column;} }
+  .tool{
+    flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:11px;
+    text-decoration:none;color:var(--ink);
+  }
+  .tool:hover{background:var(--off-soft);}
+  .tool:focus-visible{outline:2px solid var(--ink);outline-offset:3px;}
+  .tool .em{font-size:1.25rem;line-height:1;}
+  .tool .nm{font-size:.9rem;font-weight:800;display:block;line-height:1.2;}
+  .tool .sub2{font-size:.72rem;color:var(--faint);display:block;margin-top:2px;}
+
   footer{color:var(--faint);font-size:.78rem;text-align:center;padding-top:28px;line-height:1.6;}
 </style>
 </head>
@@ -146,10 +173,12 @@
     <div class="truck" id="truck-pizza">
       <div class="truck-head"><span class="dot pizza"></span><h2>Panatieri's Pizza</h2><span class="status" id="status-pizza"></span></div>
       <div id="body-pizza"></div>
+      <a class="card-open" href="/panatieris-pizza/">Open Panatieri's<span class="arrow">&#8250;</span></a>
     </div>
     <div class="truck" id="truck-kitchen">
       <div class="truck-head"><span class="dot kitchen"></span><h2>Main Kitchen</h2><span class="status" id="status-kitchen"></span></div>
       <div id="body-kitchen"></div>
+      <a class="card-open" href="/kitchen-stock/">Open Main Kitchen<span class="arrow">&#8250;</span></a>
     </div>
   </div>
 
@@ -158,19 +187,28 @@
     <div class="truck" id="truck-wheels">
       <div class="truck-head"><span class="dot wheels"></span><h2>Mamma Mia Truck</h2><span class="status" id="status-wheels"></span></div>
       <div id="body-wheels"></div>
+      <a class="card-open" href="/panatieris-on-wheels/">Open Mamma Mia<span class="arrow">&#8250;</span></a>
     </div>
     <div class="truck" id="truck-montanas">
       <div class="truck-head"><span class="dot montanas"></span><h2>Montana's</h2><span class="status" id="status-montanas"></span></div>
       <div id="body-montanas"></div>
+      <a class="card-open" href="/montanas-breakfast-truck/">Open Montana's<span class="arrow">&#8250;</span></a>
     </div>
   </div>
 
   <div class="group-label">Order list</div>
   <div class="orders" id="orders"></div>
 
+  <div class="group-label">Owner tools</div>
+  <div class="tools">
+    <a class="tool" href="/all-trucks/"><span class="em">&#128666;</span><span><span class="nm">All Trucks</span><span class="sub2">Three trucks in one</span></span></a>
+    <a class="tool" href="/menu-generator/"><span class="em">&#128196;</span><span><span class="nm">Menu Generator</span><span class="sub2">Weekly catering menus</span></span></a>
+  </div>
+
   <footer>
     Read-only. This never writes to anything — it only asks each app what it<br>
-    already knows, the same way the ⟳ button inside each app does.
+    already knows, the same way the ⟳ button inside each app does.<br>
+    The Open links take you into the apps, where you can.
   </footer>
 </div>
 
