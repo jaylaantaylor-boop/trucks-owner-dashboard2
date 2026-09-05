@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Owner Dashboard</title>
+<meta name="theme-color" content="#F2EFE9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<meta name="description" content="All four businesses in one screen.">
 <style>
   :root{
     --page:#F2EFE9; --card:#FFFFFF; --ink:#211E19; --dim:#6B6558; --faint:#9C9584;
@@ -202,7 +208,7 @@
   <div class="group-label">Owner tools</div>
   <div class="tools">
     <a class="tool" href="/all-trucks/"><span class="em">&#128666;</span><span><span class="nm">All Trucks</span><span class="sub2">Three trucks in one</span></span></a>
-    <a class="tool" href="/menu-generator/"><span class="em">&#128196;</span><span><span class="nm">Menu Generator</span><span class="sub2">Weekly catering menus</span></span></a>
+    <a class="tool" href="/money/"><span class="em">&#128176;</span><span><span class="nm">Money</span><span class="sub2">What you charge, what it costs</span></span></a> <a class="tool" href="/menu-generator/"><span class="em">&#128196;</span><span><span class="nm">Menu Generator</span><span class="sub2">Weekly catering menus</span></span></a>
   </div>
 
   <footer>
@@ -814,5 +820,15 @@ $('refreshBtn').onclick = loadAll;
 setInterval(() => { if(!document.hidden) loadAll(); }, 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) loadAll(); });
 </script>
+<script>
+/* Offline support.  Network first (see sw.js) so a new deploy always wins when
+   there is a signal, and the stored copy only steps in when there is not. */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* fine without it */ });
+  });
+}
+</script>
+
 </body>
 </html>
